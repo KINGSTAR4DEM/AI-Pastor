@@ -1,119 +1,245 @@
-'use client';
-import { useState } from 'react';
+"use client";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useState } from "react";
+const languages = [
+    { name: "Pidgin", code: "Pidgin" },
+    { name: "English", code: "English" },
+    { name: "Yoruba", code: "Yoruba" },
+    { name: "Igbo", code: "Igbo" },
+    { name: "Hausa", code: "Hausa" },
+];
+const topics = [
+    { name: "Money", icon: "₦" },
+    { name: "Relationship", icon: "♡" },
+    { name: "Health", icon: "+" },
+    { name: "Family", icon: "⌂" },
+    { name: "Depression", icon: "☼" },
+    { name: "Exams", icon: "✎" },
+    { name: "Business", icon: "↗" },
+];
+const speechLanguages = {
+    English: "en-NG",
+    Pidgin: "en-NG",
+    Yoruba: "yo-NG",
+    Igbo: "ig-NG",
+    Hausa: "ha-NG",
+};
+const cardStyle = {
+    background: "#FFFFFF",
+    border: "1px solid #F0E8DC",
+    borderRadius: 22,
+    boxShadow: "0 10px 35px rgba(10, 15, 30, 0.045)",
+};
+const labelStyle = {
+    color: "#0A0F1E",
+    fontSize: 14,
+    fontWeight: 700,
+    letterSpacing: "0.01em",
+};
 export default function Home() {
-  const [tab, setTab] = useState('pray');
-  const [problem, setProblem] = useState('');
-  const [category, setCategory] = useState('Money / Job');
-  const [language, setLanguage] = useState('Pidgin');
-  const [prayer, setPrayer] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [count, setCount] = useState(0);
-  const categories = ['Money / Job','Relationship / Marriage','Health / Healing','Family / Children','Depression / Anxiety','Exams / School','Business','Other'];
-  const languages = ['Pidgin','English','Yoruba','Igbo','Hausa'];
-  const verses = [
-    { v: "For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you, plans to give you hope and a future.", ref: "Jeremiah 29:11", msg: "God already get plan for you. E no go fail." },
-    { v: "Weeping may endure for a night, but joy comes in the morning.", ref: "Psalm 30:5", msg: "Your tears go turn to testimony soon." },
-    { v: "Arise, shine, for your light has come, and the glory of the Lord rises upon you.", ref: "Isaiah 60:1", msg: "Today, shine. No hide your light again." },
-    { v: "I can do all things through Christ who strengthens me.", ref: "Philippians 4:13", msg: "You strong pass wetin you dey face." },
-    { v: "The Lord is my shepherd, I lack nothing.", ref: "Psalm 23:1", msg: "You no go lack. God go provide." }
-  ];
-  const prophecies = [
-    "Today is your day of favour. Someone will call you with good news before 12pm. Don't argue with anyone today. Your verse: Jeremiah 29:11",
-    "God says: That thing you have been crying about, it will turn to testimony this week. Be patient. Your verse: Psalm 30:5",
-    "Today, doors that were shut will open. Don't fear. Walk boldly. Your verse: Isaiah 60:1"
-  ];
-  const midnightPrayers = [
-    "Midnight Prayer: Father, as I sleep tonight, fight my battles. Every plan of darkness against me, scatter it. I wake up to good news. In Jesus name, AMEN. 🙏",
-    "Midnight Prayer: Lord, while men sleep, You work. Visit my family tonight. Heal, provide, protect. Let tomorrow bring open doors. AMEN.",
-    "Midnight Prayer: Tonight, I break every chain of delay, fear and poverty. My morning will be different. Joy is coming. AMEN."
-  ];
-  const day = new Date().getDate();
-  const todayVerse = verses[day % verses.length];
-  const todayProphecy = prophecies[day % prophecies.length];
-  const todayMidnight = midnightPrayers[day % midnightPrayers.length];
-  async function getPrayer() {
-    if (!problem.trim()) { alert('Please type your prayer request first'); return; }
-    if (count >= 3) { alert('You have used your 3 free prayers today. Come back tomorrow!'); return; }
-    setLoading(true); setPrayer('');
-    try {
-      const res = await fetch('/api/pray', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ problem, category, language }) });
-      const d = await res.json();
-      if (d.prayer) { setPrayer(d.prayer); setCount(count + 1); }
-      else setPrayer('Sorry, Pastor is busy. Please try again.');
-    } catch { setPrayer('Network error. Please try again.'); }
-    setLoading(false);
-  }
-  function speak(text) { if (!text) return; const u = new SpeechSynthesisUtterance(text.replace(/[*#]/g, '')); u.rate = 0.9; window.speechSynthesis.speak(u); }
-  function shareWhatsApp(text) { window.open(`https://wa.me/?text=${encodeURIComponent(`🙏 AI PASTOR\n\n${text}\n\nGet yours at: https://ai-pastor-bq4y-pjorsmmct-emmanuel-s-projects-a2f62b10.vercel.app`)}`, '_blank'); }
-  return (
-    <>
-      <style>{`
-        * { box-sizing: border-box; } body { margin: 0; }
-        .wrap { min-height: 100vh; background: #FFF7ED; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding-bottom: 90px; }
-        .header { background: #0A0F1E; color: #fff; padding: 18px 16px; text-align: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
-        .logo { font-size: clamp(22px, 6vw, 30px); font-weight: 900; }
-        .sub { color: #CBD5E1; font-size: 13px; margin: 4px 0 0; }
-        .container { max-width: 680px; margin: 0 auto; padding: 16px; width: 100%; }
-        .card { background: #fff; border-radius: 22px; padding: 22px; box-shadow: 0 8px 30px rgba(0,0,0,0.06); margin-bottom: 16px; }
-        .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-        .chip { padding: 10px 16px; border-radius: 999px; border: 1.5px solid #E2E8F0; background: #fff; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer; min-height: 42px; }
-        .chip.active { background: #0A0F1E; color: #fff; border-color: #0A0F1E; }
-        .chip.active-gold { background: #FFF7E6; border-color: #F5A623; color: #92400E; }
-        .textarea { width: 100%; padding: 16px; border-radius: 14px; border: 1.5px solid #E2E8F0; font-size: 16px; line-height: 1.6; font-family: inherit; resize: vertical; min-height: 120px; }
-        .big-btn { width: 100%; padding: 17px; background: #0A0F1E; color: #fff; border: none; border-radius: 16px; font-size: 17px; font-weight: 900; cursor: pointer; margin-top: 14px; min-height: 56px; }
-        .prayer-box { margin-top: 22px; background: #FFFBEB; border-radius: 18px; padding: 20px; border: 1.5px solid #FDE68A; }
-        .action-row { display: flex; gap: 10px; margin-top: 16px; } .action-row button { flex: 1; padding: 14px 8px; border-radius: 14px; border: none; font-weight: 800; cursor: pointer; font-size: 14px; min-height: 50px; }
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #E2E8F0; display: flex; justify-content: space-around; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); z-index: 20; }
-        .bottom-nav button { background: none; border: none; text-align: center; font-size: 11px; font-weight: 700; color: #64748B; cursor: pointer; padding: 4px 12px; border-radius: 12px; }
-        .bottom-nav button.active { color: #0A0F1E; background: #FFF7ED; }
-        @media (max-width: 380px) { .card { padding: 16px; } .action-row { flex-direction: column; } }
-      `}</style>
-      <div className="wrap">
-        <div className="header"><div className="logo">🙏 AI PASTOR<span style={{ color: '#F5A623' }}>.</span></div><p className="sub">Your 24/7 Prayer Companion</p></div>
-        <div className="container">
-          {tab === 'pray' && <>
-            <div className="card" style={{ background: '#FFFBEB', border: '1.5px solid #FDE68A' }}>
-              <p style={{ margin: 0, fontSize: 12, fontWeight: 900, color: '#92400E' }}>✨ TODAY'S PROPHECY</p>
-              <p style={{ margin: '10px 0 0', fontSize: 16, lineHeight: 1.7, color: '#78350F' }}>{todayProphecy}</p>
-            </div>
-            <div className="card">
-              <h1 style={{ fontSize: 'clamp(20px, 5.5vw, 26px)', margin: '0 0 6px' }}>Need Prayer? I'm Here.</h1>
-              <p style={{ color: '#64748B', fontSize: 14, margin: '0 0 18px' }}>Tell me your burden. I will pray for you now. Free — {3 - count} prayers left today.</p>
-              <label style={{ fontSize: 13, fontWeight: 800, display: 'block', marginBottom: 8 }}>WHAT LANGUAGE?</label>
-              <div className="chip-row">{languages.map(l => <button key={l} onClick={() => setLanguage(l)} className={`chip ${language === l ? 'active' : ''}`}>{l}</button>)}</div>
-              <label style={{ fontSize: 13, fontWeight: 800, display: 'block', marginBottom: 8 }}>WHAT DO YOU NEED PRAYER FOR?</label>
-              <div className="chip-row">{categories.map(c => <button key={c} onClick={() => setCategory(c)} className={`chip ${category === c ? 'active-gold' : ''}`}>{c}</button>)}</div>
-              <label style={{ fontSize: 13, fontWeight: 800, display: 'block', marginBottom: 8 }}>TELL ME YOUR PROBLEM</label>
-              <textarea className="textarea" value={problem} onChange={e => setProblem(e.target.value)} placeholder="e.g. I lost my job, my rent don due..." />
-              <button onClick={getPrayer} disabled={loading} className="big-btn" style={{ background: loading ? '#94A3B8' : '#0A0F1E' }}>{loading ? '🙏 Pastor is Praying...' : '🙏 Pray For Me Now'}</button>
-              {prayer && <div className="prayer-box"><p style={{ fontSize: 12, fontWeight: 900, color: '#92400E', margin: '0 0 10px' }}>🙏 YOUR PRAYER:</p><p style={{ fontSize: 16, lineHeight: 1.85, whiteSpace: 'pre-wrap', margin: 0 }}>{prayer}</p><div className="action-row"><button onClick={() => speak(prayer)} style={{ background: '#0A0F1E', color: '#fff' }}>🔊 Listen</button><button onClick={() => shareWhatsApp(prayer)} style={{ background: '#25D366', color: '#fff' }}>📲 Share on WhatsApp</button></div></div>}
-            </div>
-            <div className="card" style={{ background: '#F0FDF4', border: '1.5px solid #BBF7D0' }}>
-              <p style={{ margin: 0, fontSize: 12, fontWeight: 900, color: '#166534' }}>💬 TESTIMONIES</p>
-              <p style={{ fontSize: 15, lineHeight: 1.7, margin: '12px 0 0' }}>"I prayed on AI Pastor on Monday, by Friday I got the job! God is good!" — <b>Chiamaka, Lagos</b></p>
-              <p style={{ fontSize: 15, lineHeight: 1.7, margin: '12px 0 0' }}>"My rent was due, I prayed here, someone blessed me that same week." — <b>Emeka, Abuja</b></p>
-              <p style={{ fontSize: 15, lineHeight: 1.7, margin: '12px 0 0' }}>"I was depressed, the prayer gave me peace to sleep." — <b>Sarah, Port Harcourt</b></p>
-              <button onClick={() => shareWhatsApp('I just got my prayer on AI Pastor! Try it:')} style={{ width: '100%', padding: 14, background: '#fff', border: '1.5px solid #22C55E', color: '#166534', borderRadius: 12, fontWeight: 900, marginTop: 14, cursor: 'pointer' }}>📲 Share Your Testimony on WhatsApp</button>
-            </div>
-            <div className="card" style={{ background: '#0A0F1E', color: '#fff', textAlign: 'center' }}>
-              <p style={{ margin: 0, fontSize: 18, fontWeight: 900 }}>❤️ Support AI Pastor</p>
-              <p style={{ color: '#CBD5E1', fontSize: 14, lineHeight: 1.6, margin: '10px 0 0' }}>AI Pastor is free for everyone. Your support keeps it running for thousands who need prayer.</p>
-              <button onClick={() => window.open('https://wa.me/2349151072310?text=' + encodeURIComponent('Hello, I want to support AI Pastor 🙏'), '_blank')} style={{ width: '100%', padding: 16, background: '#F5A623', color: '#000', border: 'none', borderRadius: 14, fontWeight: 900, fontSize: 16, marginTop: 16, cursor: 'pointer' }}>💛 Sow a Seed / Support</button>
-              <p style={{ fontSize: 11, color: '#94A3B8', margin: '10px 0 0' }}>No amount is too small. God bless you.</p>
-            </div>
-          </>}
-          {tab === 'verse' && <div className="card"><p style={{ fontSize: 12, fontWeight: 900, color: '#92400E' }}>📖 VERSE OF THE DAY</p><p style={{ fontSize: 20, lineHeight: 1.7, fontStyle: 'italic', margin: '16px 0' }}>"{todayVerse.v}"</p><p style={{ fontWeight: 900, margin: 0 }}>— {todayVerse.ref}</p><p style={{ background: '#FFFBEB', padding: 14, borderRadius: 12, marginTop: 16, lineHeight: 1.6 }}>{todayVerse.msg}</p><div className="action-row"><button onClick={() => speak(todayVerse.v)} style={{ background: '#0A0F1E', color: '#fff' }}>🔊 Listen</button><button onClick={() => shareWhatsApp(todayVerse.v + ' - ' + todayVerse.ref)} style={{ background: '#25D366', color: '#fff' }}>📲 Share</button></div></div>}
-          {tab === 'midnight' && <div className="card" style={{ background: '#0A0F1E', color: '#fff' }}><p style={{ fontSize: 12, fontWeight: 900, color: '#F5A623' }}>🌙 MIDNIGHT PRAYER — 12AM</p><p style={{ fontSize: 17, lineHeight: 1.8, margin: '16px 0' }}>{todayMidnight}</p><p style={{ fontSize: 13, color: '#CBD5E1' }}>Set alarm for 12am. Pray this before you sleep. God fights at midnight.</p><div className="action-row"><button onClick={() => speak(todayMidnight)} style={{ background: '#F5A623', color: '#000' }}>🔊 Listen</button><button onClick={() => shareWhatsApp(todayMidnight)} style={{ background: '#25D366', color: '#fff' }}>📲 Share</button></div></div>}
-          {tab === 'prophecy' && <div className="card" style={{ background: '#FFFBEB', border: '1.5px solid #FDE68A' }}><p style={{ fontSize: 12, fontWeight: 900, color: '#92400E' }}>✨ TODAY'S PROPHECY</p><p style={{ fontSize: 18, lineHeight: 1.8, margin: '16px 0', color: '#78350F' }}>{todayProphecy}</p><p style={{ fontWeight: 800 }}>Type AMEN if you believe 🙏</p><div className="action-row"><button onClick={() => speak(todayProphecy)} style={{ background: '#0A0F1E', color: '#fff' }}>🔊 Listen</button><button onClick={() => shareWhatsApp(todayProphecy)} style={{ background: '#25D366', color: '#fff' }}>📲 Share</button></div></div>}
-          <p style={{ textAlign: 'center', fontSize: 12, color: '#94A3B8', marginTop: 20 }}>AI Pastor is a prayer companion, not a replacement for your church, pastor, or doctor.</p>
-        </div>
-        <div className="bottom-nav">
-          <button onClick={() => setTab('pray')} className={tab === 'pray' ? 'active' : ''}><div style={{ fontSize: 20 }}>🙏</div>Pray</button>
-          <button onClick={() => setTab('verse')} className={tab === 'verse' ? 'active' : ''}><div style={{ fontSize: 20 }}>📖</div>Verse</button>
-          <button onClick={() => setTab('midnight')} className={tab === 'midnight' ? 'active' : ''}><div style={{ fontSize: 20 }}>🌙</div>Midnight</button>
-          <button onClick={() => setTab('prophecy')} className={tab === 'prophecy' ? 'active' : ''}><div style={{ fontSize: 20 }}>✨</div>Prophecy</button>
-        </div>
-      </div>
-    </>
-  );
+    const [language, setLanguage] = useState("English");
+    const [topic, setTopic] = useState(null);
+    const [request, setRequest] = useState("");
+    const [prayer, setPrayer] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState("");
+    const [isSpeaking, setIsSpeaking] = useState(false);
+    async function handlePray(event) {
+        event.preventDefault();
+        if (!request.trim() && !topic) {
+            setError("Please share a prayer request or choose a topic first.");
+            return;
+        }
+        setError("");
+        setPrayer("");
+        setIsLoading(true);
+        try {
+            const response = await fetch("/api/prayer", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ request: request.trim(), topic, language }),
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Your prayer could not be prepared. Please try again.");
+            }
+            if (!data.prayer) {
+                throw new Error("We couldn't prepare a prayer just now. Please try again.");
+            }
+            setPrayer(data.prayer);
+        }
+        catch (caughtError) {
+            setError(caughtError instanceof Error
+                ? caughtError.message
+                : "Your prayer could not be prepared. Please try again.");
+        }
+        finally {
+            setIsLoading(false);
+        }
+    }
+    function handleListen() {
+        if (!prayer || !("speechSynthesis" in window)) {
+            setError("Audio playback isn’t available in this browser.");
+            return;
+        }
+        if (isSpeaking) {
+            window.speechSynthesis.cancel();
+            setIsSpeaking(false);
+            return;
+        }
+        const utterance = new SpeechSynthesisUtterance(prayer);
+        utterance.lang = speechLanguages[language] ?? "en-NG";
+        utterance.onend = () => setIsSpeaking(false);
+        utterance.onerror = () => setIsSpeaking(false);
+        window.speechSynthesis.speak(utterance);
+        setIsSpeaking(true);
+    }
+    function handleShare() {
+        const text = `A prayer for you from AI Pastor:\n\n${prayer}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    }
+    return (_jsxs("main", { style: {
+            minHeight: "100vh",
+            background: "#FFF7ED",
+            color: "#0A0F1E",
+            paddingBottom: 64,
+        }, children: [_jsxs("header", { style: {
+                    height: 76,
+                    background: "#0A0F1E",
+                    color: "#FFFFFF",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "0 max(24px, calc((100vw - 1120px) / 2))",
+                    borderBottom: "1px solid rgba(255,255,255,.09)",
+                }, children: [_jsxs("a", { href: "#home", "aria-label": "AI Pastor home", style: { display: "inline-flex", alignItems: "center", gap: 11, textDecoration: "none", color: "inherit" }, children: [_jsx("span", { "aria-hidden": "true", style: {
+                                    width: 38,
+                                    height: 38,
+                                    display: "grid",
+                                    placeItems: "center",
+                                    borderRadius: 13,
+                                    color: "#0A0F1E",
+                                    background: "#F5A623",
+                                    fontSize: 22,
+                                    fontWeight: 800,
+                                }, children: "\u2733" }), _jsxs("span", { style: { fontSize: 16, fontWeight: 800, letterSpacing: "0.105em" }, children: ["AI ", _jsx("span", { style: { color: "#F5A623" }, children: "PASTOR" })] })] }), _jsxs("div", { style: { display: "flex", alignItems: "center", gap: 8, color: "#D7D8DD", fontSize: 12 }, children: [_jsx("span", { "aria-hidden": "true", style: { display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#69C991" } }), "HERE FOR YOU, ANYTIME"] })] }), _jsxs("div", { id: "home", className: "page-content", style: { maxWidth: 900, margin: "0 auto", padding: "42px 24px 0" }, children: [_jsxs("section", { "aria-labelledby": "welcome-title", style: { textAlign: "center", margin: "0 auto 28px", maxWidth: 640 }, children: [_jsxs("div", { style: {
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: 7,
+                                    color: "#A86A08",
+                                    background: "#FFF0D5",
+                                    borderRadius: 99,
+                                    padding: "7px 12px",
+                                    fontSize: 11,
+                                    fontWeight: 800,
+                                    letterSpacing: "0.08em",
+                                    marginBottom: 15,
+                                }, children: [_jsx("span", { "aria-hidden": "true", children: "\u2726" }), " A LITTLE SPACE FOR FAITH & HOPE"] }), _jsxs("h1", { id: "welcome-title", style: {
+                                    fontSize: "clamp(32px, 6vw, 48px)",
+                                    lineHeight: 1.12,
+                                    letterSpacing: "-0.045em",
+                                    margin: "0 auto 12px",
+                                    fontWeight: 800,
+                                }, children: ["You don\u2019t have to carry it ", _jsx("span", { style: { color: "#D58A12" }, children: "alone." })] }), _jsx("p", { style: { color: "#77746E", fontSize: 15, lineHeight: 1.7, margin: "0 auto", maxWidth: 490 }, children: "Share what\u2019s on your heart. We\u2019ll help you find the words for a prayer, any time of day." })] }), _jsxs("section", { "aria-labelledby": "prophecy-title", style: {
+                            position: "relative",
+                            overflow: "hidden",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 18,
+                            color: "#FFFFFF",
+                            background: "linear-gradient(115deg, #121A2D 0%, #202640 100%)",
+                            borderRadius: 22,
+                            padding: "23px 27px",
+                            marginBottom: 20,
+                            boxShadow: "0 12px 30px rgba(10,15,30,.14)",
+                        }, children: [_jsx("div", { "aria-hidden": "true", style: {
+                                    flex: "0 0 48px",
+                                    height: 48,
+                                    display: "grid",
+                                    placeItems: "center",
+                                    background: "rgba(245,166,35,.14)",
+                                    color: "#F5A623",
+                                    border: "1px solid rgba(245,166,35,.25)",
+                                    borderRadius: 15,
+                                    fontSize: 23,
+                                }, children: "\u2728" }), _jsxs("div", { children: [_jsx("p", { style: { color: "#F5A623", fontSize: 10, fontWeight: 800, letterSpacing: ".15em", margin: "0 0 6px" }, children: "TODAY'S PROPHECY" }), _jsxs("h2", { id: "prophecy-title", style: { fontSize: 16, lineHeight: 1.5, fontWeight: 600, margin: 0 }, children: ["\u201CBe still, and know that I am God.\u201D ", _jsx("span", { style: { color: "#B7BAC4", fontWeight: 400 }, children: "\u2014 Psalm 46:10" })] }), _jsx("p", { style: { color: "#B7BAC4", fontSize: 12, lineHeight: 1.6, margin: "5px 0 0" }, children: "Take a breath. You are held, even in the waiting." })] }), _jsx("span", { "aria-hidden": "true", style: { position: "absolute", right: -22, top: -48, color: "rgba(245,166,35,.08)", fontSize: 155 }, children: "\u2733" })] }), _jsxs("form", { onSubmit: handlePray, style: { ...cardStyle, padding: "clamp(20px, 5vw, 32px)" }, children: [_jsxs("div", { className: "form-top-row", style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, marginBottom: 25 }, children: [_jsxs("div", { children: [_jsx("h2", { style: { fontSize: 19, letterSpacing: "-.02em", margin: 0 }, children: "What\u2019s on your heart?" }), _jsx("p", { style: { color: "#88847E", fontSize: 13, margin: "5px 0 0" }, children: "Every prayer begins with a moment of honesty." })] }), _jsxs("label", { style: { display: "grid", gap: 6, minWidth: 130 }, children: [_jsx("span", { style: { ...labelStyle, fontSize: 11, color: "#77746E" }, children: "PRAY IN" }), _jsx("select", { value: language, onChange: (event) => setLanguage(event.target.value), "aria-label": "Choose prayer language", style: {
+                                                    height: 39,
+                                                    padding: "0 30px 0 11px",
+                                                    border: "1px solid #E9E2D8",
+                                                    background: "#FFFCF8",
+                                                    borderRadius: 10,
+                                                    color: "#0A0F1E",
+                                                    font: "inherit",
+                                                    fontSize: 13,
+                                                    fontWeight: 600,
+                                                    cursor: "pointer",
+                                                }, children: languages.map((item) => (_jsx("option", { value: item.code, children: item.name }, item.code))) })] })] }), _jsxs("fieldset", { style: { border: 0, padding: 0, margin: "0 0 24px" }, children: [_jsxs("legend", { style: { ...labelStyle, marginBottom: 11 }, children: ["Choose a topic ", _jsx("span", { style: { color: "#9B968F", fontWeight: 400 }, children: "(optional)" })] }), _jsx("div", { className: "category-grid", style: { display: "flex", flexWrap: "wrap", gap: 9 }, children: topics.map((item) => {
+                                            const selected = topic === item.name;
+                                            return (_jsxs("button", { type: "button", "aria-pressed": selected, onClick: () => setTopic(selected ? null : item.name), style: {
+                                                    display: "inline-flex",
+                                                    alignItems: "center",
+                                                    gap: 7,
+                                                    padding: "9px 12px",
+                                                    border: `1px solid ${selected ? "#F5A623" : "#EDE6DC"}`,
+                                                    borderRadius: 99,
+                                                    background: selected ? "#FFF1D7" : "#FFFCF8",
+                                                    color: selected ? "#8C5700" : "#55534F",
+                                                    font: "inherit",
+                                                    fontSize: 12,
+                                                    fontWeight: selected ? 700 : 500,
+                                                    cursor: "pointer",
+                                                    transition: "all .18s ease",
+                                                }, children: [_jsx("span", { "aria-hidden": "true", style: { color: selected ? "#C47A00" : "#9A8B76", fontSize: 15, lineHeight: 1 }, children: item.icon }), item.name] }, item.name));
+                                        }) })] }), _jsx("label", { htmlFor: "prayer-request", style: { ...labelStyle, display: "block", marginBottom: 10 }, children: "Your prayer request" }), _jsx("textarea", { id: "prayer-request", value: request, onChange: (event) => setRequest(event.target.value), maxLength: 1200, placeholder: "Share as much or as little as you\u2019d like\u2026", rows: 5, style: {
+                                    display: "block",
+                                    width: "100%",
+                                    minHeight: 140,
+                                    resize: "vertical",
+                                    border: "1px solid #E9E2D8",
+                                    borderRadius: 14,
+                                    outline: "none",
+                                    padding: 15,
+                                    background: "#FFFCF8",
+                                    color: "#0A0F1E",
+                                    font: "inherit",
+                                    fontSize: 14,
+                                    lineHeight: 1.65,
+                                    transition: "border .2s, box-shadow .2s",
+                                }, onFocus: (event) => {
+                                    event.currentTarget.style.borderColor = "#F5A623";
+                                    event.currentTarget.style.boxShadow = "0 0 0 3px rgba(245,166,35,.13)";
+                                }, onBlur: (event) => {
+                                    event.currentTarget.style.borderColor = "#E9E2D8";
+                                    event.currentTarget.style.boxShadow = "none";
+                                } }), _jsxs("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: 8 }, children: [_jsx("span", { style: { color: "#98938B", fontSize: 11 }, children: "Your words stay private." }), _jsxs("span", { style: { color: "#98938B", fontSize: 11 }, children: [request.length, "/1200"] })] }), error && (_jsx("p", { role: "alert", style: { color: "#A33131", background: "#FFF0EE", borderRadius: 10, padding: "11px 13px", margin: "16px 0 0", fontSize: 13, lineHeight: 1.5 }, children: error })), _jsxs("button", { type: "submit", disabled: isLoading, style: {
+                                    width: "100%",
+                                    minHeight: 54,
+                                    display: "flex",
+                                    justifyContent: "center",
+                                    alignItems: "center",
+                                    gap: 10,
+                                    marginTop: 21,
+                                    border: 0,
+                                    borderRadius: 13,
+                                    background: isLoading ? "#D9A94E" : "#F5A623",
+                                    color: "#0A0F1E",
+                                    font: "inherit",
+                                    fontSize: 15,
+                                    fontWeight: 800,
+                                    boxShadow: "0 7px 16px rgba(245,166,35,.22)",
+                                    cursor: isLoading ? "wait" : "pointer",
+                                    transition: "transform .18s, background .18s",
+                                }, children: [_jsx("span", { "aria-hidden": "true", children: isLoading ? "✦" : "🙏" }), isLoading ? "Preparing your prayer…" : "Pray For Me Now"] }), _jsx("p", { style: { textAlign: "center", color: "#9A958D", fontSize: 11, lineHeight: 1.5, margin: "13px 0 0" }, children: "A gentle companion for prayer, not a replacement for professional care." })] }), prayer && (_jsxs("section", { "aria-labelledby": "prayer-result-title", "aria-live": "polite", style: { ...cardStyle, padding: "clamp(20px, 5vw, 30px)", marginTop: 20, borderTop: "3px solid #F5A623" }, children: [_jsxs("div", { style: { display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }, children: [_jsx("span", { "aria-hidden": "true", style: { width: 40, height: 40, display: "grid", placeItems: "center", borderRadius: 13, background: "#FFF1D7", fontSize: 20 }, children: "\uD83D\uDD4A\uFE0F" }), _jsxs("div", { children: [_jsx("h2", { id: "prayer-result-title", style: { fontSize: 18, margin: 0 }, children: "A prayer for you" }), _jsxs("p", { style: { color: "#969087", fontSize: 12, margin: "4px 0 0" }, children: ["Made with care \u00B7 ", language] })] })] }), _jsx("p", { style: { color: "#45434A", fontSize: 15, lineHeight: 1.85, whiteSpace: "pre-wrap", margin: "0 0 21px" }, children: prayer }), _jsxs("div", { className: "result-actions", style: { display: "flex", gap: 10 }, children: [_jsxs("button", { type: "button", onClick: handleListen, style: { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 42, padding: "0 15px", border: "1px solid #E9E2D8", borderRadius: 11, background: "#FFFCF8", color: "#0A0F1E", font: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer" }, children: [_jsx("span", { "aria-hidden": "true", children: isSpeaking ? "◼" : "▶" }), isSpeaking ? "Stop listening" : "Listen"] }), _jsxs("button", { type: "button", onClick: handleShare, style: { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 42, padding: "0 15px", border: "1px solid #C8E6D2", borderRadius: 11, background: "#EFF9F2", color: "#176A3A", font: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer" }, children: [_jsx("span", { "aria-hidden": "true", children: "\u2197" }), "Share on WhatsApp"] })] })] }))] }), _jsx("footer", { style: { maxWidth: 900, margin: "28px auto 0", padding: "0 24px", textAlign: "center", color: "#A19B91", fontSize: 11 }, children: "A quiet moment. A little hope. Whenever you need it." }), _jsx("style", { children: `
+        * { box-sizing: border-box; }
+        button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid rgba(245,166,35,.65); outline-offset: 3px; }
+        @media (max-width: 600px) {
+          .page-content { padding: 30px 16px 0 !important; }
+          .form-top-row { align-items: flex-start !important; flex-direction: column; }
+          .form-top-row label { width: 100%; }
+          .form-top-row select { width: 100%; }
+          .category-grid { gap: 8px !important; }
+          .result-actions { flex-direction: column; }
+          .result-actions button { width: 100%; }
+        }
+      ` })] }));
 }
